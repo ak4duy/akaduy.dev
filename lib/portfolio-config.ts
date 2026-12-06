@@ -1,6 +1,6 @@
 export const featuredProjectHrefs = [
   "https://github.com/ak4duy/1_10000_jumpscare",
-  "https://github.com/ak4duy/wi-mesh-login",
+  "https://seance.akaduy.dev/",
   "https://github.com/ak4duy/discord-parcel",
 ] as const;
 
@@ -14,4 +14,5 @@ export const projectCreationDates: Partial<Record<string, string>> = {
   "https://github.com/ak4duy/wi-mesh-login": "2026-06-01T13:38:44Z",
   "https://github.com/ak4duy/tunnelcheck": "2026-10-20T06:31:30Z",
   "https://github.com/ak4duy/steam-playtime-dashboard": "2026-10-28T17:19:16Z",
+  "https://seance.akaduy.dev/": "2026-11-23T16:32:51Z",
 };
