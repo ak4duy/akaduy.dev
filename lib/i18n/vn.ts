@@ -68,6 +68,14 @@ export const vn: Translation = {
         description: ["Một nơi ấm cúng dành cho bạn bè."],
         tags: ["Typescript", "Docker", "Self-hosted"],
       },
+      {
+        name: "Séance",
+        href: "https://seance.akaduy.dev/",
+        description: [
+          "Xem lại replay các trận Deadlock trong 3D và tra cứu thống kê trận đấu, người chơi.",
+        ],
+        tags: ["Rust", "TypeScript", "Three.js", "WebAssembly"],
+      },
     ],
     projects: [
       {
@@ -101,6 +109,14 @@ export const vn: Translation = {
           "Một TUI chỉnh launcher đơn giản cho Linux mà chẳng ai xài.",
         ],
         tags: ["Rust", "Ratatui"],
+      },
+      {
+        name: "Séance",
+        href: "https://seance.akaduy.dev/",
+        description: [
+          "Xem lại replay các trận Deadlock trong 3D và tra cứu thống kê trận đấu, người chơi.",
+        ],
+        tags: ["Rust", "TypeScript", "Three.js", "WebAssembly"],
       },
       {
         name: "soundcrate",

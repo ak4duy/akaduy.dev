@@ -67,6 +67,14 @@ export const en: Translation = {
         description: ["A cozy corner for friends."],
         tags: ["Typescript", "Docker", "Self-hosted"],
       },
+      {
+        name: "Séance",
+        href: "https://seance.akaduy.dev/",
+        description: [
+          "Watch Deadlock match replays in 3D and dig into match and player stats.",
+        ],
+        tags: ["Rust", "TypeScript", "Three.js", "WebAssembly"],
+      },
     ],
     projects: [
       {
@@ -100,6 +108,14 @@ export const en: Translation = {
           "A simple TUI launcher editor for Linux no one asked for.",
         ],
         tags: ["Rust", "Ratatui"],
+      },
+      {
+        name: "Séance",
+        href: "https://seance.akaduy.dev/",
+        description: [
+          "Watch Deadlock match replays in 3D and dig into match and player stats.",
+        ],
+        tags: ["Rust", "TypeScript", "Three.js", "WebAssembly"],
       },
       {
         name: "soundcrate",
