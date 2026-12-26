@@ -35,7 +35,7 @@ export const vn: Translation = {
     language: "Đổi ngôn ngữ",
   },
   stage: {
-    guitar: "Gảy đàn",
+    amp: "Gảy một hợp âm qua amp",
     battery: "Pin",
     batteryEmpty: "...",
   },

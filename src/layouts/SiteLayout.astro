@@ -1,5 +1,4 @@
 ---
-import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "@/styles/globals.css";
 
@@ -39,8 +38,8 @@ const image = new URL("/favicon-200x200.jpg", Astro.site).href;
 <!doctype html>
 <html
   lang={language === "VN" ? "vi" : "en"}
-  class="dark bg-background mdl-js"
-  transition:animate={article ? undefined : "none"}
+  class="bg-background"
+  transition:animate="none"
 >
   <head>
     <script
@@ -59,6 +58,7 @@ const image = new URL("/favicon-200x200.jpg", Astro.site).href;
 
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#261d44" />
 
     <title>{title}</title>
     <meta name="description" content={description} />

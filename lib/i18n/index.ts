@@ -50,7 +50,7 @@ export type Translation = {
     language: string;
   };
   stage: {
-    guitar: string;
+    amp: string;
     battery: string;
     batteryEmpty: string;
   };

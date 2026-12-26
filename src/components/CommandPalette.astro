@@ -80,11 +80,10 @@ const groups: { label: string; items: PaletteItem[] }[] = [
     margin: 12vh auto auto;
     padding: 0;
     border: 1px solid var(--border);
-    border-radius: 2px;
     background: var(--card);
     color: var(--foreground);
-    font-family: var(--font-mono);
-    font-size: 14px;
+    font-family: var(--font-sans);
+    font-size: 13px;
   }
 
   .command-palette[open] {
@@ -93,14 +92,14 @@ const groups: { label: string; items: PaletteItem[] }[] = [
   }
 
   .command-palette::backdrop {
-    background: rgb(0 0 0 / 50%);
+    background: rgb(42 22 56 / 55%);
   }
 
   .command-palette input {
     width: 100%;
     padding: 14px 16px;
-    border-bottom: 1px solid var(--border);
-    background: transparent;
+    border-bottom: 2px dotted var(--glow);
+    background: linear-gradient(var(--glow), var(--card) 85%);
     font: inherit;
     font-size: 16px;
     outline: none;
@@ -113,16 +112,16 @@ const groups: { label: string; items: PaletteItem[] }[] = [
 
   .command-palette [role="group"] > p {
     padding: 8px 8px 4px;
-    color: var(--muted-foreground);
+    color: var(--title);
     font-size: 12px;
+    font-weight: bold;
   }
 
   .command-palette [role="option"] {
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    padding: 8px;
-    border-radius: 2px;
+    padding: 7px 8px;
     cursor: pointer;
   }
 

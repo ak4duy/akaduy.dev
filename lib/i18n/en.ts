@@ -34,7 +34,7 @@ export const en: Translation = {
     language: "Switch language",
   },
   stage: {
-    guitar: "Strum the guitar",
+    amp: "Play a chord through the amp",
     battery: "Social battery",
     batteryEmpty: "so lonely...",
   },

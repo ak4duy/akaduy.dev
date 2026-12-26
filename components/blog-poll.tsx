@@ -186,10 +186,10 @@ export function BlogPoll({ poll, labels, privacyHref }: BlogPollProps) {
   }
 
   return (
-    <section className="mt-8 rounded-2xl border border-border/80 bg-card/80 p-5 shadow-xl shadow-black/10 ring-1 ring-foreground/5">
-      <h2 className="text-lg font-semibold text-foreground">{poll.question}</h2>
+    <section className="mt-8 border border-border bg-card p-4 leading-normal">
+      <h2 className="text-base font-bold text-title">{poll.question}</h2>
 
-      <div className="mt-4 space-y-3">
+      <div className="mt-3 space-y-2">
         {poll.options.map((option) => {
           const optionVotes = counts[option.id] ?? 0;
           const percentage =
@@ -203,21 +203,21 @@ export function BlogPoll({ poll, labels, privacyHref }: BlogPollProps) {
               type="button"
               onClick={() => setSelectedOptionId(option.id)}
               disabled={Boolean(savedVote) || submitting}
-              className={`group w-full overflow-hidden rounded-xl border p-0 text-left transition-colors duration-150 ${
+              className={`w-full cursor-pointer border text-left ${
                 isSelected
-                  ? "border-muted-foreground/50 bg-card text-foreground ring-2 ring-foreground/10"
-                  : "border-border bg-background/40 text-muted-foreground hover:border-muted-foreground/30 hover:bg-card hover:text-foreground"
+                  ? "border-primary text-foreground"
+                  : "border-border text-muted-foreground hover:border-primary hover:text-foreground"
               } disabled:cursor-default`}
             >
-              <span className="relative block px-4 py-3">
+              <span className="relative block px-3 py-2">
                 <span
-                  className="absolute inset-y-0 left-0 bg-muted/70 transition-[width] duration-300"
+                  className="absolute inset-y-0 left-0 bg-muted transition-[width] duration-300"
                   style={{ width: `${percentage}%` }}
                   aria-hidden="true"
                 />
-                <span className="relative flex items-center justify-between gap-4 text-sm">
-                  <span className="font-medium">{option.label}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground/80">
+                <span className="relative flex items-center justify-between gap-4 text-[13px]">
+                  <span>{option.label}</span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
                     {percentage}% · {optionVotes} {labels.votes}
                   </span>
                 </span>
@@ -233,7 +233,7 @@ export function BlogPoll({ poll, labels, privacyHref }: BlogPollProps) {
             type="button"
             onClick={() => setSelectedOptionId(null)}
             disabled={submitting}
-            className="rounded-xl border border-border bg-background/40 px-4 py-2 text-sm text-muted-foreground transition-colors duration-150 hover:bg-card hover:text-foreground disabled:opacity-50"
+            className="cursor-pointer border border-border px-4 py-1.5 text-[13px] text-primary hover:underline disabled:opacity-50"
           >
             {labels.cancel}
           </button>
@@ -241,14 +241,14 @@ export function BlogPoll({ poll, labels, privacyHref }: BlogPollProps) {
             type="button"
             onClick={() => submitVote(selectedOptionId)}
             disabled={submitting}
-            className="rounded-xl border border-foreground bg-foreground px-4 py-2 text-sm font-medium text-background transition-opacity duration-150 hover:opacity-90 disabled:opacity-50"
+            className="cursor-pointer border border-primary bg-primary px-4 py-1.5 text-[13px] font-bold text-card hover:underline disabled:opacity-50"
           >
             {labels.vote}
           </button>
         </div>
       )}
 
-      <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground/70">
+      <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted-foreground">
         <span>
           {loading ? labels.loading : `${totalVotes} ${labels.votes}`}
         </span>
@@ -259,7 +259,7 @@ export function BlogPoll({ poll, labels, privacyHref }: BlogPollProps) {
               type="button"
               onClick={undoVote}
               disabled={submitting}
-              className="text-muted-foreground underline decoration-muted-foreground/30 underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground disabled:opacity-50"
+              className="cursor-pointer text-primary underline underline-offset-2 hover:no-underline disabled:opacity-50"
             >
               {labels.undo}
             </button>
@@ -267,11 +267,11 @@ export function BlogPoll({ poll, labels, privacyHref }: BlogPollProps) {
         )}
       </div>
 
-      <p className="mt-3 border-t border-border/60 pt-3 text-[11px] leading-relaxed text-muted-foreground/60">
+      <p className="mt-3 border-t border-dotted border-border pt-2 text-[11px] text-muted-foreground">
         {labels.privacy}{" "}
         <a
           href={privacyHref}
-          className="text-muted-foreground underline decoration-muted-foreground/30 underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground"
+          className="text-primary underline underline-offset-2 hover:no-underline"
         >
           {labels.privacyLink}
         </a>

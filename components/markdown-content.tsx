@@ -1,20 +1,12 @@
-"use client";
-
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import type { ReactNode } from "react";
 
 type MarkdownContentStyle = "normal" | "novel";
 
 type MarkdownContentProps = {
-  content: string;
-  contentsLabel?: string;
-  stickyBackHref?: string;
-  stickyBackLabel?: string;
+  blocks: MarkdownBlock[];
   afterFirstRule?: ReactNode;
-  poll?: ReactNode;
-  polls?: ReactNode[];
+  polls: ReactNode[];
   readerStyle?: MarkdownContentStyle;
-  onStickyContentsChangeAction?: (visible: boolean) => void;
 };
 
 type MarkdownBlock =
@@ -27,7 +19,7 @@ type MarkdownBlock =
   | { type: "poll"; index: number }
   | { type: "rule" };
 
-type HeadingBlock = Extract<MarkdownBlock, { type: "heading" }>;
+export type HeadingBlock = Extract<MarkdownBlock, { type: "heading" }>;
 
 function slugify(text: string) {
   return text
@@ -104,7 +96,7 @@ function renderInlineMarkdown(text: string, keyPrefix = "inline"): ReactNode[] {
           href={href}
           target={href.startsWith("http") ? "_blank" : undefined}
           rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-          className="font-medium text-foreground underline decoration-muted-foreground/40 underline-offset-4 transition-colors hover:decoration-foreground"
+          className="text-primary underline underline-offset-2 hover:no-underline"
         >
           {renderInlineMarkdown(link[1], `${keyPrefix}-link-${index}`)}
         </a>,
@@ -120,7 +112,7 @@ function renderInlineMarkdown(text: string, keyPrefix = "inline"): ReactNode[] {
         pushNode(
           <code
             key={`${keyPrefix}-code-${index}`}
-            className="rounded-md border border-border bg-muted/70 px-1.5 py-0.5 font-mono text-[0.9em] text-foreground"
+            className="border border-border bg-muted px-1 font-mono text-[0.95em]"
           >
             {text.slice(index + 1, endIndex)}
           </code>,
@@ -226,7 +218,7 @@ function collapseDuplicateRules(blocks: MarkdownBlock[]) {
   );
 }
 
-function parseMarkdown(content: string): MarkdownBlock[] {
+export function parseMarkdown(content: string): MarkdownBlock[] {
   const lines = content.trim().split(/\r?\n/);
   const blocks: MarkdownBlock[] = [];
   const headingCounts = new Map<string, number>();
@@ -357,70 +349,6 @@ function parseMarkdown(content: string): MarkdownBlock[] {
   return collapseDuplicateRules(blocks);
 }
 
-function StickyBackLink({ href, label }: { href: string; label: string }) {
-  return (
-    <a
-      href={href}
-      className="group inline-flex w-fit items-center gap-2 rounded-xl border border-border/80 bg-background/85 px-3 py-2 text-sm text-muted-foreground shadow-xl shadow-black/10 backdrop-blur transition-colors hover:text-foreground"
-    >
-      <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-      {label}
-    </a>
-  );
-}
-
-function TableOfContents({
-  headings,
-  variant = "inline",
-  label = "Contents",
-  activeHeadingId,
-}: {
-  headings: HeadingBlock[];
-  variant?: "inline" | "sticky-note";
-  label?: string;
-  activeHeadingId?: string | null;
-}) {
-  if (headings.length === 0) {
-    return null;
-  }
-
-  return (
-    <nav
-      className={
-        variant === "sticky-note"
-          ? "max-h-[calc(100vh-12rem)] overflow-y-auto overflow-x-hidden rounded-2xl border border-border/80 bg-background/85 p-4 text-sm shadow-xl shadow-black/10 backdrop-blur"
-          : "overflow-x-hidden rounded-2xl border border-border/80 bg-muted/20 p-4 text-sm"
-      }
-      aria-label={label}
-    >
-      <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-        {label}
-      </p>
-      <ol className="m-0 space-y-2 p-0">
-        {headings.map((heading) => (
-          <li
-            key={heading.id}
-            className={`min-w-0 ${heading.level > 1 ? "pl-4" : ""}`}
-          >
-            <a
-              href={`#${heading.id}`}
-              aria-current={activeHeadingId === heading.id ? "location" : undefined}
-              className={`block min-w-0 whitespace-normal wrap-anywhere transition-colors hover:text-foreground ${
-                activeHeadingId === heading.id
-                  ? "font-medium text-foreground"
-                  : "text-muted-foreground"
-              }`}
-              title={heading.text}
-            >
-              {heading.text}
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
-  );
-}
-
 function Heading({
   level,
   text,
@@ -456,10 +384,10 @@ function Heading({
     return (
       <h2
         id={id}
-        className={`group relative scroll-mt-24 border-b border-border/70 pb-3 font-bold tracking-tight text-foreground first:mt-0 ${
+        className={`group relative scroll-mt-6 border-b-2 border-dotted border-border pb-2 font-bold text-title first:mt-0 ${
           isNovel
-            ? "mt-14 text-center text-3xl sm:text-4xl"
-            : "mt-10 text-2xl sm:text-3xl"
+            ? "mt-14 text-center text-xl sm:text-2xl"
+            : "mt-10 text-lg sm:text-xl"
         }`}
       >
         {headingContent}
@@ -471,10 +399,10 @@ function Heading({
     return (
       <h3
         id={id}
-        className={`group relative scroll-mt-24 font-semibold tracking-tight text-foreground ${
+        className={`group relative scroll-mt-6 font-bold text-title ${
           isNovel
-            ? "mt-12 text-center text-2xl sm:text-3xl"
-            : "mt-8 text-xl sm:text-2xl"
+            ? "mt-12 text-center text-lg sm:text-xl"
+            : "mt-8 text-base sm:text-lg"
         }`}
       >
         {headingContent}
@@ -485,8 +413,8 @@ function Heading({
   return (
     <h4
       id={id}
-      className={`group relative scroll-mt-24 font-semibold tracking-tight text-foreground ${
-        isNovel ? "mt-10 text-center text-xl" : "mt-6 text-lg"
+      className={`group relative scroll-mt-6 font-bold text-title ${
+        isNovel ? "mt-10 text-center text-lg" : "mt-6 text-base"
       }`}
     >
       {headingContent}
@@ -495,89 +423,15 @@ function Heading({
 }
 
 export function MarkdownContent({
-  content,
-  contentsLabel = "Contents",
-  stickyBackHref,
-  stickyBackLabel,
+  blocks,
   afterFirstRule,
-  poll,
   polls,
   readerStyle = "normal",
-  onStickyContentsChangeAction,
 }: MarkdownContentProps) {
   const isNovel = readerStyle === "novel";
-  const [showStickyContents, setShowStickyContents] = useState(false);
-  const [activeHeadingId, setActiveHeadingId] = useState<string | null>(null);
-  const contentsRef = useRef<HTMLDivElement | null>(null);
-  const blocks = useMemo(() => parseMarkdown(content), [content]);
-  const pollNodes = polls ?? (poll ? [poll] : []);
-  const headings = useMemo(
-    () =>
-      blocks.filter((block): block is HeadingBlock => block.type === "heading"),
-    [blocks],
-  );
-
-  useEffect(() => {
-    const contents = contentsRef.current;
-
-    if (!contents) {
-      return;
-    }
-
-    const updateStickyContents = () => {
-      const shouldShowStickyContents =
-        contents.getBoundingClientRect().bottom <= 0;
-      setShowStickyContents(shouldShowStickyContents);
-      onStickyContentsChangeAction?.(shouldShowStickyContents);
-
-      const activeHeading = headings
-        .map((heading) => document.getElementById(heading.id))
-        .filter((heading): heading is HTMLElement => Boolean(heading))
-        .filter((heading) => heading.getBoundingClientRect().top <= 120)
-        .at(-1);
-
-      setActiveHeadingId(activeHeading?.id ?? null);
-    };
-
-    updateStickyContents();
-    window.addEventListener("scroll", updateStickyContents, { passive: true });
-    window.addEventListener("resize", updateStickyContents);
-
-    return () => {
-      onStickyContentsChangeAction?.(false);
-      window.removeEventListener("scroll", updateStickyContents);
-      window.removeEventListener("resize", updateStickyContents);
-    };
-  }, [headings, onStickyContentsChangeAction]);
 
   return (
-    <div
-      className={`relative text-foreground/95 ${
-        isNovel
-          ? "text-[17px] leading-9 tracking-[0.005em] sm:text-[18px] sm:leading-10"
-          : "text-[15px] leading-8 sm:text-base"
-      }`}
-    >
-      {showStickyContents && (
-        <div className="sticky top-28 -ml-96 z-40 hidden w-56 animate-in fade-in slide-in-from-left-2 duration-300 xl:block 2xl:left-[max(2rem,calc((100vw-48rem)/2-18rem))] 2xl:w-64">
-          {stickyBackHref && stickyBackLabel && (
-            <div className="mb-4 flex justify-end">
-              <StickyBackLink href={stickyBackHref} label={stickyBackLabel} />
-            </div>
-          )}
-          <TableOfContents
-            headings={headings}
-            variant="sticky-note"
-            label={contentsLabel}
-            activeHeadingId={activeHeadingId}
-          />
-        </div>
-      )}
-
-      <div ref={contentsRef} className="mb-8">
-        <TableOfContents headings={headings} label={contentsLabel} />
-      </div>
-
+    <div className={isNovel ? "text-[15px] leading-8 sm:text-base" : "text-sm leading-7 sm:text-[15px]"}>
       <div className="min-w-0 space-y-4">
         {blocks.map((block, index) => {
           if (block.type === "heading") {
@@ -585,7 +439,7 @@ export function MarkdownContent({
           }
 
           if (block.type === "poll") {
-            const pollNode = pollNodes[block.index];
+            const pollNode = polls[block.index];
             return pollNode ? <div key={index}>{pollNode}</div> : null;
           }
 
@@ -596,7 +450,7 @@ export function MarkdownContent({
 
             return (
               <div key={index}>
-                <hr className="my-8 border-border/80" />
+                <hr className="my-8 border-t-2 border-dotted border-border" />
                 {!hasPreviousRule && afterFirstRule}
               </div>
             );
@@ -606,7 +460,7 @@ export function MarkdownContent({
             return (
               <figure
                 key={index}
-                className="overflow-hidden rounded-xl border border-border/70 bg-muted/10"
+                className="border border-border bg-muted"
               >
                 <img
                   src={block.src}
@@ -615,7 +469,7 @@ export function MarkdownContent({
                   loading="lazy"
                 />
                 {block.alt && (
-                  <figcaption className="border-t border-border/70 px-3 py-2 text-xs text-muted-foreground">
+                  <figcaption className="border-t border-border px-3 py-1 text-xs text-muted-foreground">
                     {block.alt}
                   </figcaption>
                 )}
@@ -627,7 +481,7 @@ export function MarkdownContent({
             return (
               <blockquote
                 key={index}
-                className="rounded-r-xl border-l-4 border-foreground/70 bg-muted/30 px-5 py-4 text-foreground/90 shadow-sm"
+                className="border border-l-4 border-border bg-muted px-4 py-3"
               >
                 <div className="space-y-3 italic">
                   {block.lines.map((line, lineIndex) => (
@@ -644,7 +498,7 @@ export function MarkdownContent({
             return (
               <ul
                 key={index}
-                className="list-disc space-y-3 rounded-xl border border-border/70 bg-muted/20 py-4 pl-8 pr-4"
+                className="list-disc space-y-2 pl-7"
               >
                 {block.items.map((item, itemIndex) => (
                   <li key={`${item}-${itemIndex}`}>
@@ -659,7 +513,7 @@ export function MarkdownContent({
             return (
               <ol
                 key={index}
-                className="list-decimal space-y-3 rounded-xl border border-border/70 bg-muted/20 py-4 pl-8 pr-4"
+                className="list-decimal space-y-2 pl-7"
               >
                 {block.items.map((item, itemIndex) => (
                   <li key={`${item}-${itemIndex}`}>
@@ -673,13 +527,7 @@ export function MarkdownContent({
           return (
             <p
               key={index}
-              className={
-                isNovel
-                  ? "text-foreground/95 first-letter:pl-0 sm:text-justify"
-                  : index === 0
-                    ? "text-lg leading-9 text-foreground"
-                    : "text-foreground/95"
-              }
+              className={isNovel ? "sm:text-justify" : undefined}
             >
               {block.lines.map((line, lineIndex) => (
                 <span key={`${line}-${lineIndex}`}>

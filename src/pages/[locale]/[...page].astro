@@ -33,7 +33,7 @@ const privacy = translations[language].privacy;
   ) : activeTab === "blog" ? (
     <BlogIndexPage initialLanguage={language} blogPosts={getBlogPosts(language).map(toBlogPostSummary)} client:load />
   ) : (
-    <PortfolioPage activeTab={activeTab} initialLanguage={language} blogPosts={activeTab === "about" ? getBlogPosts(language).slice(0, 3).map(toBlogPostSummary) : []}>
+    <PortfolioPage activeTab={activeTab} initialLanguage={language} blogPosts={activeTab === "about" ? getBlogPosts(language).slice(0, 5).map(toBlogPostSummary) : []}>
       {activeTab !== "contact" && (
         <CurrentWorkStatus slot="work-status" label={translations[language].home.currentlyWorkingOn} />
       )}

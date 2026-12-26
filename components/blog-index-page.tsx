@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { PortfolioShell } from "@/components/portfolio-shell";
+import { TagList } from "@/components/tag-list";
 import { BLOG_POSTS_PER_PAGE } from "@/lib/blog-config";
 import type { BlogPostSummary } from "@/lib/blog-posts";
 import { type Language, translations } from "@/lib/i18n";
@@ -47,8 +48,11 @@ export function BlogIndexPage({
   const [today, setToday] = useState<Date | null>(null);
   useEffect(() => setToday(new Date()), []);
 
-  const tags = Array.from(new Set(blogPosts.flatMap((post) => post.tags)))
-    .sort((a, b) => a.localeCompare(b));
+  const tagCounts = new Map<string, number>();
+  for (const value of blogPosts.flatMap((post) => post.tags)) {
+    tagCounts.set(value, (tagCounts.get(value) ?? 0) + 1);
+  }
+  const tags = Array.from(tagCounts).sort(([a], [b]) => a.localeCompare(b));
   const monthCounts = new Map<string, number>();
   for (const post of blogPosts) {
     const key = getBlogMonthKey(post.date);
@@ -73,6 +77,16 @@ export function BlogIndexPage({
   const pageHref = (page: number) =>
     localizedPath(initialLanguage, page === 1 ? "blog" : `blog/${page}`);
 
+  function selectTag(value: string) {
+    setTag(value);
+    setFilteredPage(1);
+  }
+
+  function selectMonth(value: string) {
+    setMonth(value);
+    setFilteredPage(1);
+  }
+
   function clearFilters() {
     setSearch("");
     setTag("");
@@ -86,101 +100,106 @@ export function BlogIndexPage({
       language={initialLanguage}
       pagePath={initialBlogPage === 1 ? "blog" : `blog/${initialBlogPage}`}
       alternateLanguagePath={alternateLanguagePath}
-    >
-      <div className={styles.blogIntro}>
-        <div>
-          <h1>{t.nav.blog}</h1>
-          <p className={styles.lead}>{t.portfolio.blogIntro}</p>
-        </div>
-        <figure className={styles.pedalboard} data-pedalboard aria-hidden="true">
-          <canvas />
-        </figure>
-      </div>
-
-      <section aria-label={t.home.blogPostsTitle}>
-        <div className={styles.filterPanel}>
-          <label className={styles.search}>
-            <input
-              type="search"
-              value={search}
-              placeholder={t.blog.searchPlaceholder}
-              aria-label={t.blog.searchPlaceholder}
-              onChange={(event) => { setSearch(event.target.value); setFilteredPage(1); }}
-            />
-          </label>
-          <div className={styles.filterSelects}>
-            <label>
-              <span>{t.blog.tagFilterLabel}</span>
-              <select value={tag} onChange={(event) => { setTag(event.target.value); setFilteredPage(1); }}>
-                <option value="">{t.blog.allTags}</option>
-                {tags.map((value) => <option key={value} value={value}>{value}</option>)}
-              </select>
-            </label>
-            <label>
-              <span>{t.blog.archive}</span>
-              <select value={month} onChange={(event) => { setMonth(event.target.value); setFilteredPage(1); }}>
-                <option value="">{t.portfolio.allMonths}</option>
-                {months.map(([key, count]) => (
-                  <option key={key} value={key}>{formatMonth(key, initialLanguage)} ({count})</option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className={styles.archiveSummary}>
-            <span aria-live="polite">{t.home.blogPostsTitle}: {filteredPosts.length}</span>
-            {hasFilters ? (
-              <button type="button" onClick={clearFilters}>{t.portfolio.resetFilters}</button>
-            ) : today && (
-              <span>
-                {t.blog.thisMonth}: {monthCounts.get(getCalendarMonthKey(today)) ?? 0}
-                {" · "}{t.blog.lastMonth}: {monthCounts.get(getCalendarMonthKey(new Date(today.getFullYear(), today.getMonth() - 1, 1))) ?? 0}
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className={styles.listPanel}>
-          {posts.map((post) => (
-            <a className={styles.post} key={post.slug} href={localizedPath(initialLanguage, `blog/${post.slug}`)}>
-              <h2>{post.title}</h2>
-              <p>{post.excerpt}</p>
-              <div className={styles.postMeta}>
-                <div className={styles.postTags}>{post.tags.map((value) => <span key={value}>{value}</span>)}</div>
-                <span className={styles.date}>{post.date}</span>
-              </div>
-            </a>
-          ))}
-          {posts.length === 0 && (
-            <div className={styles.emptyState}>
-              <p>{t.blog.noSearchResults}</p>
-              <button type="button" className={styles.textLink} onClick={clearFilters}>{t.portfolio.resetFilters}</button>
+      sidebarFirst
+      sidebar={
+        <>
+          <div className={styles.box}>
+            <div className={styles.boxContent}>
+              <input
+                type="search"
+                className={styles.search}
+                value={search}
+                placeholder={t.blog.searchPlaceholder}
+                aria-label={t.blog.searchPlaceholder}
+                onChange={(event) => { setSearch(event.target.value); setFilteredPage(1); }}
+              />
             </div>
+          </div>
+          <section className={styles.box}>
+            <h2 className={styles.boxTitle}>{t.blog.tagFilterLabel}</h2>
+            <div className={styles.filterList}>
+              <button type="button" aria-pressed={!tag} onClick={() => selectTag("")}>{t.blog.allTags}</button>
+              {tags.map(([value, count]) => (
+                <button type="button" key={value} aria-pressed={tag === value} onClick={() => selectTag(value)}>
+                  {value} <span>({count})</span>
+                </button>
+              ))}
+            </div>
+          </section>
+          <section className={styles.box}>
+            <h2 className={styles.boxTitle}>{t.blog.archive}</h2>
+            <div className={styles.filterList}>
+              <button type="button" aria-pressed={!month} onClick={() => selectMonth("")}>{t.portfolio.allMonths}</button>
+              {months.map(([key, count]) => (
+                <button type="button" key={key} aria-pressed={month === key} onClick={() => selectMonth(key)}>
+                  {formatMonth(key, initialLanguage)} <span>({count})</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </>
+      }
+    >
+      <section className={styles.box}>
+        <div className={styles.boxHeader}>
+          <h1>{t.nav.blog}</h1>
+          <a className={styles.rss} href={`/${initialLanguage.toLowerCase()}/rss.xml`}>RSS</a>
+        </div>
+        <div className={styles.blogIntro}>
+          <p>{t.portfolio.blogIntro}</p>
+          <figure className={styles.pedalboard} data-pedalboard aria-hidden="true">
+            <canvas />
+          </figure>
+        </div>
+      </section>
+
+      <section className={styles.box} aria-label={t.home.blogPostsTitle}>
+        {posts.map((post) => (
+          <a className={styles.row} key={post.slug} href={localizedPath(initialLanguage, `blog/${post.slug}`)}>
+            <h2>{post.title}</h2>
+            <p>{post.excerpt}</p>
+            <div className={styles.rowMeta}>
+              <TagList tags={post.tags} />
+              <span className={styles.date}>{post.date}</span>
+            </div>
+          </a>
+        ))}
+        {posts.length === 0 && <p className={styles.emptyState}>{t.blog.noSearchResults}</p>}
+        <div className={styles.boxFooter}>
+          <span aria-live="polite">{t.home.blogPostsTitle}: {filteredPosts.length}</span>
+          {hasFilters ? (
+            <button type="button" className={styles.link} onClick={clearFilters}>{t.portfolio.resetFilters}</button>
+          ) : today && (
+            <span>
+              {t.blog.thisMonth}: {monthCounts.get(getCalendarMonthKey(today)) ?? 0}
+              {" · "}{t.blog.lastMonth}: {monthCounts.get(getCalendarMonthKey(new Date(today.getFullYear(), today.getMonth() - 1, 1))) ?? 0}
+            </span>
           )}
         </div>
-
-        {pageCount > 1 && (
-          <nav className={styles.pagination} aria-label={t.portfolio.pagination}>
-            {hasFilters ? (
-              <button type="button" disabled={currentPage === 1} onClick={() => setFilteredPage(currentPage - 1)}>{t.portfolio.previousPage}</button>
-            ) : currentPage > 1 && (
-              <a href={pageHref(currentPage - 1)}>{t.portfolio.previousPage}</a>
-            )}
-            {Array.from({ length: pageCount }, (_, index) => index + 1).map((page) =>
-              hasFilters ? (
-                <button type="button" key={page} aria-current={page === currentPage ? "page" : undefined} onClick={() => setFilteredPage(page)}>{page}</button>
-              ) : (
-                <a key={page} href={pageHref(page)} aria-current={page === currentPage ? "page" : undefined}>{page}</a>
-              ),
-            )}
-            {hasFilters ? (
-              <button type="button" disabled={currentPage === pageCount} onClick={() => setFilteredPage(currentPage + 1)}>{t.portfolio.nextPage}</button>
-            ) : currentPage < pageCount && (
-              <a href={pageHref(currentPage + 1)}>{t.portfolio.nextPage}</a>
-            )}
-          </nav>
-        )}
-        {!hasFilters && blogPosts.length <= BLOG_POSTS_PER_PAGE && <p className={styles.endNote}>{t.home.morePosts}</p>}
       </section>
+
+      {pageCount > 1 && (
+        <nav className={styles.pagination} aria-label={t.portfolio.pagination}>
+          {hasFilters ? (
+            <button type="button" disabled={currentPage === 1} onClick={() => setFilteredPage(currentPage - 1)}>{t.portfolio.previousPage}</button>
+          ) : currentPage > 1 && (
+            <a href={pageHref(currentPage - 1)}>{t.portfolio.previousPage}</a>
+          )}
+          {Array.from({ length: pageCount }, (_, index) => index + 1).map((page) =>
+            hasFilters ? (
+              <button type="button" key={page} aria-current={page === currentPage ? "page" : undefined} onClick={() => setFilteredPage(page)}>{page}</button>
+            ) : (
+              <a key={page} href={pageHref(page)} aria-current={page === currentPage ? "page" : undefined}>{page}</a>
+            ),
+          )}
+          {hasFilters ? (
+            <button type="button" disabled={currentPage === pageCount} onClick={() => setFilteredPage(currentPage + 1)}>{t.portfolio.nextPage}</button>
+          ) : currentPage < pageCount && (
+            <a href={pageHref(currentPage + 1)}>{t.portfolio.nextPage}</a>
+          )}
+        </nav>
+      )}
+      {!hasFilters && blogPosts.length <= BLOG_POSTS_PER_PAGE && <p className={styles.endNote}>{t.home.morePosts}</p>}
     </PortfolioShell>
   );
 }
